@@ -29,10 +29,13 @@ async def chat_loop(agent: Agent) -> None:
             return
 
         try:
-            reply = await agent.reply(UserMsg(name='user', content=text))
+            async for event in agent.reply_stream(UserMsg(name='user', content=text)):
             # # 看一下reply是啥玩意
             # logging.info(f'看一下reply是啥玩意：{reply}')
-            print(other_config.bot_name + ': ' + reply.get_text_content())
+            # print(other_config.bot_name + ': ' + reply.get_text_content())
+                # print(event.type.value) # 查看事件的类型
+                if getattr(event, 'delta', None):
+                    print(event.delta)
             exit_prompt = ','.join(other_config.exit_words) or ''
             print(f'(退出请输入：{exit_prompt})')
         except Exception as exc:
